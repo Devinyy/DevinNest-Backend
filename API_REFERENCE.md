@@ -53,7 +53,22 @@ interface ApiResponse<T> {
   }
   ```
 
-### 2.3 获取当前用户信息
+### 2.3 修改管理员密码
+- **URL**: `/api/v1/backstage/auth/change-password`
+- **Method**: `POST`
+- **认证**: 已登录管理员的 Bearer Token，并验证当前密码。
+- **请求参数**: `currentPassword`、`newPassword`；两者必须使用公钥接口返回的 RSA 公钥加密，服务端拒绝明文。
+- **密码规则**: 新密码为 12–72 UTF-8 字节，且必须与当前密码不同。
+- **成功后**: 客户端应清除当前会话并要求管理员重新登录。
+
+```json
+{
+  "currentPassword": "<RSA encrypted password>",
+  "newPassword": "<RSA encrypted password>"
+}
+```
+
+### 2.4 获取当前用户信息
 - **URL**: `/api/v1/backstage/auth/me`
 - **Method**: `GET`
 - **描述**: 校验 Token 有效性并获取用户信息。
@@ -67,7 +82,7 @@ In a real app, you would decode the token to get the user ID.
   }
   ```
 
-### 2.4 退出登录
+### 2.5 退出登录
 - **URL**: `/api/v1/backstage/auth/logout`
 - **Method**: `POST`
 - **描述**: 退出登录 (Client side clears token).

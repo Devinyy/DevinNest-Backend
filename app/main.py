@@ -8,10 +8,9 @@ from app.core.config import settings
 from app.router import api_router
 from app.core.database import engine, Base
 from app.models import User # Import models to ensure they are registered
-from passlib.context import CryptContext
-from sqlalchemy.orm import Session
 import os
 from app.backstage.schemas import ApiResponse
+from app.backstage.auth_service import initialize_admin_account
 
 # Create Tables
 Base.metadata.create_all(bind=engine)
@@ -63,39 +62,12 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 async def root():
     return ApiResponse(data={"message": "Welcome to DevinNest AI Backend", "docs": "/docs"})
 
-# Initialize default user if not exists (Optional, but helpful for testing)
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 def init_db():
     from app.core.database import SessionLocal
     db = SessionLocal()
-    
-    # Check if target user exists
-    target_user = db.query(User).filter(User.username == "admin").first()
-    
-    if not target_user:
-        # Check if old admin exists and rename
-        old_admin = db.query(User).filter(User.username == "admin").first()
-        if old_admin:
-            old_admin.username = "admin"
-            old_admin.password_hash = pwd_context.hash("admin")
-            old_admin.avatar = "/static/avator.png"
-            db.add(old_admin)
-            print("Renamed admin to admin")
-        else:
-            # Create new user
-            hashed_password = pwd_context.hash("admin")
-            user = User(username="admin", password_hash=hashed_password, avatar="/static/avator.png")
-            db.add(user)
-            print("Created user admin")
-        db.commit()
-    else:
-        # Ensure password is correct
-        target_user.password_hash = pwd_context.hash("admin")
-        db.add(target_user)
-        db.commit()
-        print("Updated user admin password")
-    
-    db.close()
+    try:
+        initialize_admin_account(db, settings.INITIAL_ADMIN_PASSWORD)
+    finally:
+        db.close()
 
 init_db()

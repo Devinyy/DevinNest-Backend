@@ -4,6 +4,7 @@ from typing import List
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Devin's Nest API 接口文档"
     API_V1_STR: str = "/api/v1"
+    INITIAL_ADMIN_PASSWORD: str | None = None
     
     # LLM Configuration (Placeholder for actual keys)
     OPENAI_API_KEY: str = ""

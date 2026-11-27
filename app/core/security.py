@@ -14,7 +14,7 @@ def get_public_key():
     """Return the public key in PEM format."""
     return public_key.decode('utf-8')
 
-def decrypt_password(encrypted_password: str) -> str:
+def decrypt_password(encrypted_password: str, allow_plaintext: bool = True) -> str:
     """
     Decrypts a base64 encoded RSA encrypted password.
     Returns the plaintext password.
@@ -45,4 +45,6 @@ def decrypt_password(encrypted_password: str) -> str:
         # Strategy: Return original string if decryption fails, let the hash check decide.
         # This allows existing 'curl' commands with plain text to still work 
         # IF the plain text doesn't look like valid base64 RSA.
-        return encrypted_password
+        if allow_plaintext:
+            return encrypted_password
+        raise ValueError("Password must be RSA encrypted") from e
